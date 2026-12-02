@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteForge | ابني موقعك بنفسك في دقايق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e1a; --bg2:#11152a; --card:#161b36; --card2:#1c2244;
+  --line:rgba(255,255,255,.08); --txt:#eef1ff; --mut:#9aa3c7;
+  --acc:#7c5cff; --acc2:#22d3ee; --good:#34d399;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.7}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.badge{display:inline-block;background:rgba(124,92,255,.15);color:#c9bfff;border:1px solid rgba(124,92,255,.35);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(11,14,26,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:18px}
+.nav-links{display:flex;gap:26px;font-size:15px;color:var(--mut)}
+.nav-links a:hover{color:var(--txt)}
+.nav-cta{display:flex;gap:10px}
+.btn{border:none;border-radius:12px;padding:11px 22px;font-size:15px;font-weight:800;transition:.2s}
+.btn-p{background:linear-gradient(135deg,var(--acc),#5b8cff);color:#fff;box-shadow:0 6px 20px rgba(124,92,255,.35)}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(124,92,255,.45)}
+.btn-g{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn-g:hover{border-color:var(--acc)}
+@media(max-width:760px){.nav-links{display:none}}
+
+/* hero */
+.hero{padding:90px 0 70px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:-200px;background:radial-gradient(600px 300px at 50% 0%,rgba(124,92,255,.25),transparent 70%);pointer-events:none}
+.hero h1{font-size:clamp(30px,5vw,52px);font-weight:900;line-height:1.35;margin:18px 0 14px;position:relative}
+.hero h1 .grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:18px;max-width:640px;margin:0 auto 30px;position:relative}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+.hero-stats{display:flex;gap:38px;justify-content:center;margin-top:46px;flex-wrap:wrap;position:relative}
+.stat b{font-size:26px;display:block}
+.stat span{color:var(--mut);font-size:14px}
+
+section{padding:70px 0}
+.sec-head{text-align:center;margin-bottom:44px}
+.sec-head h2{font-size:clamp(24px,3.5vw,36px);font-weight:900;margin-top:12px}
+.sec-head p{color:var(--mut);max-width:560px;margin:8px auto 0}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;position:relative}
+.step .num{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:900;font-size:19px;margin-bottom:14px}
+.step h3{font-size:18px;margin-bottom:6px}
+.step p{color:var(--mut);font-size:14.5px}
+
+/* templates */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.tpl{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:.25s}
+.tpl:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.5)}
+.tpl-mock{height:190px;background:var(--bg2);padding:16px;position:relative}
+.wire{background:#0e1226;border:1px solid var(--line);border-radius:10px;height:100%;padding:10px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.wire i{display:block;border-radius:4px;background:rgba(255,255,255,.12)}
+.wire .bar{height:8px;width:60%}
+.wire .hero-b{height:34px;background:linear-gradient(90deg,rgba(124,92,255,.5),rgba(34,211,238,.35));border-radius:6px}
+.wire .row{display:flex;gap:6px;flex:1}
+.wire .row i{flex:1}
+.wire .sq{height:100%;min-height:26px}
+.tpl-body{padding:20px}
+.tpl-body h3{font-size:18px}
+.tpl-body p{color:var(--mut);font-size:14px;margin:6px 0 14px}
+
+/* builder */
+.builder{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;grid-template-columns:300px 1fr;gap:26px}
+@media(max-width:860px){.builder{grid-template-columns:1fr}}
+.b-controls label{display:block;font-size:13.5px;color:var(--mut);margin:14px 0 6px;font-weight:700}
+.b-controls input[type=text],.b-controls select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:15px;font-family:inherit}
+.b-controls input:focus,.b-controls select:focus{outline:none;border-color:var(--acc)}
+.swatches{display:flex;gap:10px}
+.sw{width:34px;height:34px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:#fff;transform:scale(1.08)}
+.tpl-pick{display:flex;gap:8px}
+.tpl-pick button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:9px 4px;font-size:13px;font-weight:700}
+.tpl-pick button.on{background:rgba(124,92,255,.18);border-color:var(--acc);color:var(--txt)}
+.preview{background:#fff;border-radius:16px;overflow:hidden;min-height:420px;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.pv-bar{background:#f1f3f9;padding:9px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e3e6f0}
+.pv-bar i{width:10px;height:10px;border-radius:50%;background:#d4d8e6;display:block}
+.pv-url{flex:1;background:#fff;border:1px solid #e3e6f0;border-radius:8px;font-size:12px;color:#7a819e;padding:4px 12px;direction:ltr;text-align:left}
+.pv-body{flex:1;padding:26px;color:#1a1f36;transition:.3s}
+.pv-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.pv-nav b{font-size:18px}
+.pv-nav .lnks{display:flex;gap:14px;font-size:12.5px;color:#6b7290}
+.pv-hero{text-align:center;padding:26px 10px}
+.pv-hero h2{font-size:26px;margin-bottom:8px}
+.pv-hero p{color:#6b7290;font-size:14px;margin-bottom:16px}
+.pv-btn{display:inline-block;color:#fff;border-radius:9px;padding:9px 22px;font-size:13.5px;font-weight:700}
+.pv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.pv-card{border:1px solid #e8eaf3;border-radius:12px;padding:14px;font-size:12px;color:#6b7290}
+.pv-card .ph{height:64px;border-radius:8px;margin-bottom:10px;opacity:.18}
+.pv-card b{display:block;color:#1a1f36;font-size:13.5px;margin-bottom:3px}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 26px;display:flex;flex-direction:column;position:relative}
+.plan.hot{border:2px solid var(--acc);background:linear-gradient(180deg,rgba(124,92,255,.12),var(--card))}
+.plan .tag{position:absolute;top:-13px;right:24px;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px;padding:3px 14px;font-size:12.5px;font-weight:800}
+.plan h3{font-size:19px}
+.plan .price{font-size:40px;font-weight:900;margin:12px 0 2px}
+.plan .price small{font-size:15px;color:var(--mut);font-weight:500}
+.plan ul{list-style:none;margin:18px 0 24px;flex:1}
+.plan li{padding:7px 0;color:var(--mut);font-size:14.5px;display:flex;gap:9px;align-items:flex-start}
+.plan li::before{content:'✓';color:var(--good);font-weight:900}
+.plan li.no{opacity:.4}.plan li.no::before{content:'✕';color:#f87171}
+
+/* faq */
+.faq{max-width:720px;margin:0 auto}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:12px}
+.faq summary{font-weight:800;cursor:pointer;font-size:16px}
+.faq details p{color:var(--mut);font-size:14.5px;margin-top:10px}
+
+/* cta band */
+.band{background:linear-gradient(135deg,rgba(124,92,255,.25),rgba(34,211,238,.15));border:1px solid rgba(124,92,255,.35);border-radius:26px;text-align:center;padding:56px 24px}
+.band h2{font-size:clamp(24px,3.5vw,34px);font-weight:900;margin-bottom:10px}
+.band p{color:var(--mut);margin-bottom:24px}
+
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-size:14px;text-align:center}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,7,15,.75);display:none;place-items:center;z-index:100;padding:20px;backdrop-filter:blur(6px)}
+.modal.open{display:grid}
+.modal-card{background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:32px;width:100%;max-width:420px;position:relative}
+.modal-card h3{font-size:22px;margin-bottom:4px}
+.modal-card .sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+.modal-card label{display:block;font-size:13.5px;color:var(--mut);margin:12px 0 5px;font-weight:700}
+.modal-card input,.modal-card select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:15px;font-family:inherit}
+.modal-card input:focus,.modal-card select:focus{outline:none;border-color:var(--acc)}
+.modal-x{position:absolute;top:16px;left:16px;background:none;border:none;color:var(--mut);font-size:22px}
+.plan-pills{display:flex;gap:8px;margin-top:4px}
+.plan-pills button{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 4px;color:var(--mut);font-weight:700;font-size:13px}
+.plan-pills button.on{background:rgba(124,92,255,.18);border-color:var(--acc);color:var(--txt)}
+.done{text-align:center;padding:16px 0}
+.done .ck{width:64px;height:64px;border-radius:50%;background:rgba(52,211,153,.15);color:var(--good);font-size:32px;display:grid;place-items:center;margin:0 auto 14px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <div class="logo"><span class="logo-mark">⚒️</span> SiteForge <span class="badge" style="font-size:11px">ديمو</span></div>
+    <div class="nav-links">
+      <a href="#how">إزاي بيشتغل</a>
+      <a href="#templates">القوالب</a>
+      <a href="#builder">جرّب بنفسك</a>
+      <a href="#pricing">الأسعار</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-g" onclick="openModal()">تسجيل الدخول</button>
+      <button class="btn btn-p" onclick="openModal()">ابدأ مجاناً</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">منصة بناء المواقع بالاشتراك</span>
+    <h1>ابني موقعك بنفسك في دقايق<br><span class="grad">من غير ما تكتب سطر كود</span></h1>
+    <p>متجر إلكتروني، بورتفوليو، صفحة هبوط أو أي نوع موقع. اختار قالب، عدّل بالسحب والإفلات، وانشر على الإنترنت فوراً.</p>
+    <div class="hero-btns">
+      <button class="btn btn-p" style="font-size:17px;padding:14px 34px" onclick="openModal()">ابدأ تجربتك المجانية</button>
+      <a class="btn btn-g" style="font-size:17px;padding:14px 34px" href="#builder">جرّب المحرر 👇</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>+120</b><span>قالب جاهز</span></div>
+      <div class="stat"><b>دقيقتين</b><span>متوسط وقت النشر</span></div>
+      <div class="stat"><b>99.9%</b><span>استقرار الاستضافة</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">٣ خطوات بس</span>
+      <h2>إزاي بتشتغل المنصة؟</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>اختار قالبك</h3><p>قوالب احترافية لكل نوع موقع: متاجر، بورتفوليو، صفحات هبوط، مطاعم، عيادات وأكتر.</p></div>
+      <div class="step"><div class="num">2</div><h3>عدّل براحتك</h3><p>غيّر النصوص والألوان والصور بمحرر سهل. كل حاجة بتتشاف لايف وأنت بتعدّل.</p></div>
+      <div class="step"><div class="num">3</div><h3>انشر فوراً</h3><p>موقعك بيطلع لايف على دومين خاص بيك أو ساب دومين مجاني، مع شهادة SSL مؤمنة.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="templates" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">قوالب لكل مجال</span>
+      <h2>ابدأ من قالب جاهز</h2>
+      <p>دي أشهر ٣ فئات. جرّب أي واحد في المحرر التفاعلي تحت.</p>
+    </div>
+    <div class="tpl-grid">
+      <div class="tpl">
+        <div class="tpl-mock"><div class="wire"><i class="bar"></i><div class="row"><i class="sq"></i><i class="sq"></i><i class="sq"></i></div><div class="row"><i class="sq"></i><i class="sq"></i><i class="sq"></i></div></div></div>
+        <div class="tpl-body">
+          <h3>🛒 متجر إلكتروني</h3>
+          <p>اعرض منتجاتك، استقبل طلبات، واربط الدفع الإلكتروني.</p>
+          <button class="btn btn-g" style="width:100%" onclick="pickTemplate('store',true)">جرّب القالب</button>
+        </div>
+      </div>
+      <div class="tpl">
+        <div class="tpl-mock"><div class="wire"><i class="bar" style="width:40%"></i><div class="hero-b"></div><div class="row"><i class="sq"></i><i class="sq"></i></div></div></div>
+        <div class="tpl-body">
+          <h3>💼 بورتفوليو</h3>
+          <p>اعرض شغلك ومهاراتك بشكل يليق بيك ويجيبلك عملاء.</p>
+          <button class="btn btn-g" style="width:100%" onclick="pickTemplate('portfolio',true)">جرّب القالب</button>
+        </div>
+      </div>
+      <div class="tpl">
+        <div class="tpl-mock"><div class="wire"><div class="hero-b" style="height:60px"></div><div class="row"><i class="sq"></i><i class="sq"></i><i class="sq"></i></div></div></div>
+        <div class="tpl-body">
+          <h3>🚀 صفحة هبوط</h3>
+          <p>صفحة واحدة مقنعة لمنتجك أو خدمتك، مع زر طلب واضح.</p>
+          <button class="btn btn-g" style="width:100%" onclick="pickTemplate('landing',true)">جرّب القالب</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="builder">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">محرر تفاعلي</span>
+      <h2>جرّب تبني موقع دلوقتي</h2>
+      <p>غيّر الاسم واللون والقالب وشوف النتيجة لايف. دي نسخة مبسطة من المحرر الحقيقي.</p>
+    </div>
+    <div class="builder">
+      <div class="b-controls">
+        <label>نوع الموقع</label>
+        <div class="tpl-pick">
+          <button id="tp-store" class="on" onclick="pickTemplate('store')">متجر</button>
+          <button id="tp-portfolio" onclick="pickTemplate('portfolio')">بورتفوليو</button>
+          <button id="tp-landing" onclick="pickTemplate('landing')">لاندنج</button>
+        </div>
+        <label>اسم الموقع</label>
+        <input type="text" id="in-name" value="متجر النور" maxlength="24" oninput="render()">
+        <label>العنوان الترحيبي</label>
+        <input type="text" id="in-hero" value="أهلاً بيك في متجرنا" maxlength="40" oninput="render()">
+        <label>اللون الأساسي</label>
+        <div class="swatches">
+          <div class="sw on" style="background:#7c5cff" data-c="#7c5cff" onclick="pickColor(this)"></div>
+          <div class="sw" style="background:#0ea5e9" data-c="#0ea5e9" onclick="pickColor(this)"></div>
+          <div class="sw" style="background:#10b981" data-c="#10b981" onclick="pickColor(this)"></div>
+          <div class="sw" style="background:#f59e0b" data-c="#f59e0b" onclick="pickColor(this)"></div>
+          <div class="sw" style="background:#ef4444" data-c="#ef4444" onclick="pickColor(this)"></div>
+          <div class="sw" style="background:#ec4899" data-c="#ec4899" onclick="pickColor(this)"></div>
+        </div>
+        <label>اللغة / الاتجاه</label>
+        <select id="in-dir" onchange="render()">
+          <option value="rtl">عربي (RTL)</option>
+          <option value="ltr">English (LTR)</option>
+        </select>
+        <button class="btn btn-p" style="width:100%;margin-top:22px" onclick="openModal()">انشر الموقع ده 🚀</button>
+      </div>
+      <div class="preview">
+        <div class="pv-bar"><i></i><i></i><i></i><span class="pv-url" id="pv-url">https://matgar-elnoor.siteforge.app</span></div>
+        <div class="pv-body" id="pv"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">ليه إحنا مختلفين</span>
+      <h2>مزايا المنافسين… وأكتر</h2>
+      <p>درسنا Wix و Shopify و Squarespace و Wuilt و ExpandCart، وطلعنا باللي ناقصهم.</p>
+    </div>
+    <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+      <div class="step"><h3>🇪🇬 عربي أصيل مش مترجم</h3><p>واجهة RTL مصممة عربي من الأول، مش ترجمة مكسورة زي المنصات العالمية.</p></div>
+      <div class="step"><h3>💵 دفع على الطريقة المصرية</h3><p>الدفع عند الاستلام، فودافون كاش، فوري وانستاباي — اللي المنصات العالمية مش بتدعمه كويس.</p></div>
+      <div class="step"><h3>💬 زرار طلب واتساب</h3><p>عملاؤك يطلبوا من واتساب بضغطة واحدة، من غير ما تحتاج أي إضافات.</p></div>
+      <div class="step"><h3>🚫 بدون عمولة على المبيعات</h3><p>مش بناخد نسبة من مبيعاتك زي ما Shopify بيعمل مع بوابات الدفع التالتة.</p></div>
+      <div class="step"><h3>🔄 غيّر القالب في أي وقت</h3><p>Wix مابيسمحش تغير القالب بعد ما تبني. عندنا تغيّر براحتك ومحتواك بيفضل.</p></div>
+      <div class="step"><h3>💵 أرخص من المنافسين</h3><p>كل خطة أرخص دولار على الأقل من أقرب منافس عالمي، وبدون أي عمولة خفية.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">٣ خطط اشتراك</span>
+      <h2>أسعار واضحة من غير مفاجآت</h2>
+      <p>ابدأ مجاناً 14 يوم، وألغي في أي وقت. كل خطة أرخص دولار على الأقل من أقرب منافس، وبدون أي عمولة على مبيعاتك.</p>
+    </div>
+    <div style="display:flex;justify-content:center;margin-bottom:34px">
+      <div class="tpl-pick" style="max-width:340px;width:100%">
+        <button id="bill-m" class="on" onclick="setBilling('m')">شهري</button>
+        <button id="bill-a" onclick="setBilling('a')">سنوي (وفّر 20%)</button>
+      </div>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>الأساسية</h3>
+        <div class="price">$<span id="p0">18</span> <small>/شهر</small></div>
+        <ul>
+          <li>موقع واحد</li>
+          <li>20 قالب أساسي</li>
+          <li>ساب دومين مجاني (name.siteforge.app)</li>
+          <li>شهادة SSL مجانية</li>
+          <li>دعم بالإيميل</li>
+          <li>زرار طلب واتساب</li>
+          <li class="no">دومين مخصص</li>
+          <li class="no">متجر إلكتروني</li>
+        </ul>
+        <button class="btn btn-g" style="width:100%" onclick="openModal('basic')">اختار الأساسية</button>
+      </div>
+      <div class="plan hot">
+        <span class="tag">الأكثر طلباً 🔥</span>
+        <h3>البرو</h3>
+        <div class="price">$<span id="p1">28</span> <small>/شهر</small></div>
+        <ul>
+          <li>5 مواقع</li>
+          <li>كل القوالب (120+)</li>
+          <li>دومين مخصص (.com الخاص بيك)</li>
+          <li>متجر إلكتروني (حتى 100 منتج)</li>
+          <li>من غير لوجو المنصة</li>
+          <li>إحصائيات زوار</li>
+          <li>الدفع عند الاستلام + محافظ إلكترونية</li>
+          <li>دعم واتساب سريع</li>
+        </ul>
+        <button class="btn btn-p" style="width:100%" onclick="openModal('pro')">اختار البرو</button>
+      </div>
+      <div class="plan">
+        <h3>البيزنس</h3>
+        <div class="price">$<span id="p2">48</span> <small>/شهر</small></div>
+        <ul>
+          <li>مواقع غير محدودة</li>
+          <li>متجر غير محدود + بوابات دفع</li>
+          <li>تحليلات متقدمة وتقارير</li>
+          <li>حسابات فريق (3 مستخدمين)</li>
+          <li>API للمطورين</li>
+          <li>دعم أولوية 24/7</li>
+        </ul>
+        <button class="btn btn-g" style="width:100%" onclick="openModal('business')">اختار البيزنس</button>
+      </div>
+    </div>
+    <p id="bill-note" style="text-align:center;color:var(--mut);font-size:13.5px;margin-top:20px">أسعار شهرية، تقدر تلغي في أي وقت. ضمان استرجاع الفلوس 30 يوم.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="badge">أسئلة شائعة</span><h2>عندك سؤال؟</h2></div>
+    <div class="faq">
+      <details><summary>محتاج أعرف برمجة؟</summary><p>لأ خالص. المحرر كله سحب وإفلات وتعديل مباشر، ولو عندك خبرة فيه وضع متقدم للكود.</p></details>
+      <details><summary>أقدر ألغي الاشتراك في أي وقت؟</summary><p>أيوه، الإلغاء بزرار واحد من لوحة التحكم، وموقعك بيفضل شغال لآخر فترة مدفوعة.</p></details>
+      <details><summary>الدفع بيكون إزاي؟</summary><p>فيزا وماستركارد و PayPal لكل العالم، وفي مصر والوطن العربي: فودافون كاش وفوري وانستاباي والدفع عند الاستلام، وكل ده عن طريق بوابات دفع آمنة.</p></details>
+      <details><summary>أقدر أنقل موقعي الموجود؟</summary><p>أيوه، في أداة استيراد للمحتوى، وفريق الدعم بيساعدك في النقل مجاناً على خطة برو وأعلى.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="band">
+      <h2>جاهز تطلع موقعك للنور؟</h2>
+      <p>14 يوم تجربة مجانية. من غير كارت ائتماني.</p>
+      <button class="btn btn-p" style="font-size:17px;padding:14px 40px" onclick="openModal()">ابدأ دلوقتي</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo" style="justify-content:center;margin-bottom:8px"><span class="logo-mark">⚒️</span> SiteForge</div>
+    <p>نسخة تجريبية (ديمو) لعرض الفكرة — البيانات مش حقيقية ولا بتتحفظ.</p>
+    <p style="margin-top:6px">© 2026 SiteForge. كل الحقوق محفوظة.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <div id="form-view">
+      <h3>إنشاء حساب</h3>
+      <p class="sub">سجّل وابدأ تجربتك المجانية 14 يوم</p>
+      <label>الاسم</label>
+      <input type="text" placeholder="اسمك الكريم">
+      <label>الإيميل</label>
+      <input type="text" placeholder="you@email.com" style="direction:ltr;text-align:left">
+      <label>كلمة السر</label>
+      <input type="password" placeholder="••••••••">
+      <label>الخطة</label>
+      <div class="plan-pills">
+        <button id="pp-basic" onclick="pickPlan('basic')">الأساسية</button>
+        <button id="pp-pro" class="on" onclick="pickPlan('pro')">البرو</button>
+        <button id="pp-business" onclick="pickPlan('business')">البيزنس</button>
+      </div>
+      <button class="btn btn-p" style="width:100%;margin-top:22px" onclick="fakeSignup()">إنشاء الحساب</button>
+      <p style="text-align:center;color:var(--mut);font-size:12.5px;margin-top:12px">نسخة ديمو — مش بيتم حفظ أي بيانات</p>
+    </div>
+    <div id="done-view" style="display:none">
+      <div class="done">
+        <div class="ck">✓</div>
+        <h3>تم إنشاء حسابك التجريبي!</h3>
+        <p class="sub" style="margin-top:8px">في النسخة الحقيقية كنت هتتحول للوحة التحكم وتبدأ تبني موقعك فوراً.</p>
+        <button class="btn btn-g" style="width:100%;margin-top:16px" onclick="closeModal()">تمام</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const state={tpl:'store',color:'#7c5cff'};
+const TPL={
+  store:{hero:'تسوّق أحدث المنتجات',btn:'تسوّق دلوقتي',cards:[['منتج ١','99 ج'],['منتج ٢','149 ج'],['منتج ٣','199 ج']]},
+  portfolio:{hero:'أهلاً، أنا مصمم ومطور',btn:'شوف شغلي',cards:[['مشروع ١','هوية بصرية'],['مشروع ٢','موقع ويب'],['مشروع ٣','تطبيق موبايل']]},
+  landing:{hero:'الحل اللي بتدور عليه',btn:'اطلبه دلوقتي',cards:[['ميزة ١','سريع وسهل'],['ميزة ٢','آمن 100%'],['ميزة ٣','دعم مستمر']]}
+};
+function pickTemplate(t,scroll){
+  state.tpl=t;
+  ['store','portfolio','landing'].forEach(k=>document.getElementById('tp-'+k).classList.toggle('on',k===t));
+  render();
+  if(scroll)document.getElementById('builder').scrollIntoView({behavior:'smooth'});
+}
+function pickColor(el){
+  document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  state.color=el.dataset.c;
+  render();
+}
+function slug(s){return s.trim().replace(/\s+/g,'-').replace(/[^؀-ۿa-zA-Z0-9-]/g,'')||'my-site'}
+function render(){
+  const name=document.getElementById('in-name').value||'موقعي';
+  const hero=document.getElementById('in-hero').value||'أهلاً بيك';
+  const dir=document.getElementById('in-dir').value;
+  const t=TPL[state.tpl];
+  document.getElementById('pv-url').textContent='https://'+slug(name)+'.siteforge.app';
+  document.getElementById('pv').innerHTML=
+    '<div dir="'+dir+'">'+
+    '<div class="pv-nav"><b style="color:'+state.color+'">'+esc(name)+'</b>'+
+    '<div class="lnks"><span>الرئيسية</span><span>المنتجات</span><span>تواصل</span></div></div>'+
+    '<div class="pv-hero"><h2>'+esc(hero)+'</h2><p>'+esc(t.hero)+'</p>'+
+    '<span class="pv-btn" style="background:'+state.color+'">'+esc(t.btn)+'</span></div>'+
+    '<div class="pv-grid">'+t.cards.map(c=>'<div class="pv-card"><div class="ph" style="background:'+state.color+'"></div><b>'+c[0]+'</b>'+c[1]+'</div>').join('')+
+    '</div></div>';
+}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+let plan='pro';
+function pickPlan(p){
+  plan=p;
+  ['basic','pro','business'].forEach(k=>document.getElementById('pp-'+k).classList.toggle('on',k===p));
+}
+function openModalOld(p){
+  if(p)pickPlan(p);
+  document.getElementById('form-view').style.display='block';
+  document.getElementById('done-view').style.display='none';
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function fakeSignup(){
+  document.getElementById('form-view').style.display='none';
+  document.getElementById('done-view').style.display='block';
+}
+const MONTHLY=[18,28,48], ANNUAL=[14,22,38];
+function setBilling(m){
+  document.getElementById('bill-m').classList.toggle('on',m==='m');
+  document.getElementById('bill-a').classList.toggle('on',m==='a');
+  const arr=m==='m'?MONTHLY:ANNUAL;
+  for(let i=0;i<3;i++)document.getElementById('p'+i).textContent=arr[i];
+  document.getElementById('bill-note').textContent = m==='m'
+    ? 'أسعار شهرية، تقدر تلغي في أي وقت. ضمان استرجاع الفلوس 30 يوم.'
+    : 'سعر الشهر عند الدفع سنوياً (وفّر 20%). ضمان استرجاع الفلوس 30 يوم.';
+}
+render();
+function openModal(){location.href="/app.html#/signup"}
+</script>
+</body>
+</html>
