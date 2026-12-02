@@ -5,20 +5,20 @@
 <div class="top"><a class="logo" href="/">SiteForge</a><div id="nav"></div></div>
 <div class="wrap" id="view"></div>
 <script>
-const $=s=>document.querySelector(s),V=$('#view');let ME=null,TPLS=[];
+const $=s=>document.querySelector(s),V=$('#view');let ME=null,PLAN=null,TPLS=[];
 const api=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j.error||'error'),{code:j.error,status:r.status});return j};
-const E={bad_credentials:'الإيميل أو كلمة السر غلط',email_taken:'الإيميل ده مسجل قبل كده',weak_password:'كلمة السر لازم ٦ حروف على الأقل',invalid_input:'راجع البيانات',slug_taken:'الرابط ده مستخدم',bad_slug:'الرابط: حروف إنجليزي وأرقام وشرطة، ٣ حروف على الأقل',too_many_attempts:'محاولات كتير، استنى شوية'};
+const E={bad_credentials:'الإيميل أو كلمة السر غلط',email_taken:'الإيميل ده مسجل قبل كده',weak_password:'كلمة السر لازم ٦ حروف على الأقل',invalid_input:'راجع البيانات',slug_taken:'الرابط ده مستخدم',plan_limit_sites:'وصلت للحد الأقصى للمواقع في خطتك. رقّي الخطة.',plan_limit_store:'المتجر والمنتجات متاحة من خطة البرو.',plan_limit_products:'وصلت للحد الأقصى للمنتجات في خطتك.',bad_slug:'الرابط: حروف إنجليزي وأرقام وشرطة، ٣ حروف على الأقل',too_many_attempts:'محاولات كتير، استنى شوية'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function nav(){$('#nav').innerHTML=ME?`<span style="color:var(--mut);margin-left:12px">${esc(ME.name)}</span><button class="btn sec" onclick="logout()">خروج</button>`:''}
+function nav(){$('#nav').innerHTML=ME?`<span style="color:var(--mut);margin-left:12px">${esc(ME.name)}${PLAN?` <span class=badge>${esc(PLAN.name)}</span>`:''}</span><a class="btn sec" href="#/plan" style="margin-left:8px">الخطة</a><button class="btn sec" onclick="logout()">خروج</button>`:''}
 async function logout(){await api('POST','/api/auth/logout');ME=null;location.hash='#/login';route()}
 function authView(mode){const su=mode==='signup';V.innerHTML=`<div class="card auth"><h2>${su?'إنشاء حساب':'تسجيل الدخول'}</h2>
 ${su?'<label>الاسم</label><input id="n">':''}<label>الإيميل</label><input id="e" type="email"><label>كلمة السر</label><input id="p" type="password">
 <div class="err" id="er"></div><button class="btn" style="width:100%" id="go">${su?'ابدأ مجاناً':'دخول'}</button>
 <p style="text-align:center;font-size:14px">${su?'عندك حساب؟ <a href="#/login">سجل دخول</a>':'جديد؟ <a href="#/signup">اعمل حساب</a>'}</p></div>`;
-$('#go').onclick=async()=>{try{const r=await api('POST','/api/auth/'+mode,{name:su?$('#n').value:undefined,email:$('#e').value,password:$('#p').value});ME=r.user;location.hash='#/';route()}catch(e){$('#er').textContent=E[e.code]||'حصل خطأ'}}}
+$('#go').onclick=async()=>{try{const r=await api('POST','/api/auth/'+mode,{name:su?$('#n').value:undefined,email:$('#e').value,password:$('#p').value});ME=r.user;PLAN=null;location.hash='#/';route()}catch(e){$('#er').textContent=E[e.code]||'حصل خطأ'}}}
 async function dash(){const {sites}=await api('GET','/api/sites');
 V.innerHTML=`<div class="row"><h2 class="sp">مواقعي</h2><a class="btn" href="#/new">+ موقع جديد</a></div>
-<div class="note">كل المميزات مفتوحة بدون حدود في النسخة التجريبية. الدفع الإلكتروني (Stripe / Paymob) لسه تجريبي.</div>
+<div class="note">حدود الخطط شغالة (الأساسية: موقع واحد بدون متجر، البرو: ٥ مواقع و١٠٠ منتج، البيزنس: بدون حدود). الترقية تجريبية بدون دفع حقيقي.</div>
 ${sites.length?'<div class="grid">'+sites.map(s=>`<div class="card"><div class="row"><b class="sp">${esc(s.name)}</b><span class="badge ${s.status==='published'?'live':''}">${s.status==='published'?'منشور':'مسودة'}</span></div>
 <p style="color:var(--mut);font-size:13px;direction:ltr;text-align:right">${location.host}/s/${esc(s.slug)}</p>
 <div class="row"><a class="btn" href="/editor.html?id=${s.id}">تعديل</a><a class="btn sec" href="#/site/${s.id}">إعدادات ومنتجات</a>
@@ -51,10 +51,19 @@ $('#dl').onclick=async()=>{if(confirm('متأكد؟ الحذف نهائي')){awa
 $('#ct').onclick=async()=>{if(confirm('هيتبدل التصميم الحالي بالقالب الجديد. متأكد؟')){await api('POST',`/api/sites/${id}/template`,{template:$('#tc').value});msg('✅ القالب اتغير. افتح المحرر للتعديل ثم انشر تاني.')}};
 $('#pa').onclick=async()=>{await api('POST',`/api/sites/${id}/products`,{title:$('#pt').value,price:$('#pp').value,stock:$('#ps').value,image_url:$('#pi').value,description:$('#pd').value});siteView(id)};
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await api('DELETE',`/api/sites/${id}/products/${b.dataset.d}`);siteView(id)})}
+async function planView(){const {plans}=await api('GET','/api/plans');const m=await api('GET','/api/me');PLAN=m.plan;nav();
+const L=v=>v===null?'غير محدود':v;
+V.innerHTML=`<div class="row"><a href="#/">← رجوع</a><h2 class="sp">الخطة</h2></div><div class="note">ترقية تجريبية: مفيش دفع حقيقي ولا خصم. الهدف إنك تشوف حدود كل خطة.</div>
+<div class="grid">${plans.map(p=>`<div class="card" style="${p.code===PLAN.code?'border:2px solid var(--p)':''}"><h3>${esc(p.name)} <span class="badge">$${p.price}/شهر</span></h3>
+<ul style="line-height:2"><li>مواقع: ${L(p.sites)}</li><li>متجر ومنتجات: ${p.store?L(p.products):'غير متاح'}</li><li>شعار المنصة: ${p.badge?'ظاهر':'مخفي'}</li></ul>
+${p.code===PLAN.code?'<b>خطتك الحالية</b>':`<button class="btn" data-p="${p.code}">جرّب الخطة (تجريبي)</button>`}</div>`).join('')}</div>
+<p style="margin-top:20px"><button class="btn red" id="dacc">حذف حسابي وكل مواقعي</button></p>`;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{await api('POST','/api/billing/demo-checkout',{plan:b.dataset.p});planView()});
+$('#dacc').onclick=async()=>{if(confirm('هيتحذف الحساب وكل المواقع نهائياً. متأكد؟')){await api('DELETE','/api/me');ME=null;PLAN=null;location.hash='#/login';route()}}}
 async function route(){const h=location.hash||'#/';
-if(!ME){try{ME=(await api('GET','/api/me')).user}catch{}}nav();
+if(!ME){try{const m=await api('GET','/api/me');ME=m.user;PLAN=m.plan}catch{}}nav();
 if(!ME){return authView(h==='#/signup'?'signup':'login')}
 if(h==='#/login'||h==='#/signup')return location.hash='#/';
-try{if(h==='#/new')await newSite();else if(h.startsWith('#/site/'))await siteView(h.slice(7));else await dash()}catch(e){if(e.status===401){ME=null;route()}else V.innerHTML='<div class="card">حصل خطأ</div>'}}
+try{if(h==='#/plan')await planView();else if(h==='#/new')await newSite();else if(h.startsWith('#/site/'))await siteView(h.slice(7));else await dash()}catch(e){if(e.status===401){ME=null;route()}else V.innerHTML='<div class="card">حصل خطأ</div>'}}
 addEventListener('hashchange',route);route();
 </script></body></html>
