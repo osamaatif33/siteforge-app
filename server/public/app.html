@@ -1,0 +1,60 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiteForge - لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"></head><body>
+<div class="top"><a class="logo" href="/">SiteForge</a><div id="nav"></div></div>
+<div class="wrap" id="view"></div>
+<script>
+const $=s=>document.querySelector(s),V=$('#view');let ME=null,TPLS=[];
+const api=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j.error||'error'),{code:j.error,status:r.status});return j};
+const E={bad_credentials:'الإيميل أو كلمة السر غلط',email_taken:'الإيميل ده مسجل قبل كده',weak_password:'كلمة السر لازم ٦ حروف على الأقل',invalid_input:'راجع البيانات',slug_taken:'الرابط ده مستخدم',bad_slug:'الرابط: حروف إنجليزي وأرقام وشرطة، ٣ حروف على الأقل',too_many_attempts:'محاولات كتير، استنى شوية'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nav(){$('#nav').innerHTML=ME?`<span style="color:var(--mut);margin-left:12px">${esc(ME.name)}</span><button class="btn sec" onclick="logout()">خروج</button>`:''}
+async function logout(){await api('POST','/api/auth/logout');ME=null;location.hash='#/login';route()}
+function authView(mode){const su=mode==='signup';V.innerHTML=`<div class="card auth"><h2>${su?'إنشاء حساب':'تسجيل الدخول'}</h2>
+${su?'<label>الاسم</label><input id="n">':''}<label>الإيميل</label><input id="e" type="email"><label>كلمة السر</label><input id="p" type="password">
+<div class="err" id="er"></div><button class="btn" style="width:100%" id="go">${su?'ابدأ مجاناً':'دخول'}</button>
+<p style="text-align:center;font-size:14px">${su?'عندك حساب؟ <a href="#/login">سجل دخول</a>':'جديد؟ <a href="#/signup">اعمل حساب</a>'}</p></div>`;
+$('#go').onclick=async()=>{try{const r=await api('POST','/api/auth/'+mode,{name:su?$('#n').value:undefined,email:$('#e').value,password:$('#p').value});ME=r.user;location.hash='#/';route()}catch(e){$('#er').textContent=E[e.code]||'حصل خطأ'}}}
+async function dash(){const {sites}=await api('GET','/api/sites');
+V.innerHTML=`<div class="row"><h2 class="sp">مواقعي</h2><a class="btn" href="#/new">+ موقع جديد</a></div>
+<div class="note">كل المميزات مفتوحة بدون حدود في النسخة التجريبية. الدفع الإلكتروني (Stripe / Paymob) لسه تجريبي.</div>
+${sites.length?'<div class="grid">'+sites.map(s=>`<div class="card"><div class="row"><b class="sp">${esc(s.name)}</b><span class="badge ${s.status==='published'?'live':''}">${s.status==='published'?'منشور':'مسودة'}</span></div>
+<p style="color:var(--mut);font-size:13px;direction:ltr;text-align:right">${location.host}/s/${esc(s.slug)}</p>
+<div class="row"><a class="btn" href="/editor.html?id=${s.id}">تعديل</a><a class="btn sec" href="#/site/${s.id}">إعدادات ومنتجات</a>
+${s.status==='published'?`<a class="btn sec" target="_blank" href="/s/${esc(s.slug)}">عرض</a>`:''}</div></div>`).join('')+'</div>':'<div class="card" style="text-align:center">لسه معندكش مواقع. ابدأ بأول موقع!</div>'}`}
+async function newSite(){if(!TPLS.length)TPLS=(await api('GET','/api/templates')).templates;let sel=TPLS[0].code;
+V.innerHTML=`<h2>موقع جديد</h2><label>اسم الموقع</label><input id="nm" placeholder="مثلاً: متجر نور">
+<h3>اختار قالب</h3><div class="grid" id="tg">${TPLS.map(t=>`<div class="tpl ${t.code===sel?'sel':''}" data-c="${t.code}"><div class="pv"><iframe loading="lazy" src="${t.preview}"></iframe></div><div class="tb"><b>${esc(t.name)}</b><br><small style="color:var(--mut)">${esc(t.desc)}</small></div></div>`).join('')}</div>
+<div class="err" id="er"></div><button class="btn" id="go" style="margin-top:14px">إنشاء وفتح المحرر</button>`;
+document.querySelectorAll('.tpl').forEach(el=>el.onclick=()=>{sel=el.dataset.c;document.querySelectorAll('.tpl').forEach(x=>x.classList.toggle('sel',x===el))});
+$('#go').onclick=async()=>{try{const r=await api('POST','/api/sites',{name:$('#nm').value,template:sel});location.href='/editor.html?id='+r.site.id}catch(e){$('#er').textContent=E[e.code]||'اكتب اسم الموقع'}}}
+async function siteView(id){const [{site},{products}]=await Promise.all([api('GET','/api/sites/'+id),api('GET',`/api/sites/${id}/products`)]);
+if(!TPLS.length)TPLS=(await api('GET','/api/templates')).templates;
+V.innerHTML=`<div class="row"><a href="#/">← رجوع</a><h2 class="sp">${esc(site.name)}</h2><a class="btn" href="/editor.html?id=${id}">فتح المحرر</a></div>
+<div class="card" style="margin-bottom:16px"><h3>إعدادات الموقع</h3>
+<label>اسم الموقع</label><input id="sn" value="${esc(site.name)}"><label>الرابط (إنجليزي): ${location.host}/s/</label><input id="ss" dir="ltr" value="${esc(site.slug)}">
+<label>رقم واتساب (بالكود الدولي، مثال 201012345678)</label><input id="sw" dir="ltr" value="${esc(site.settings?.whatsapp||'')}"><label>وصف للـ SEO</label><input id="sd" value="${esc(site.settings?.description||'')}">
+<div class="err" id="er"></div><div class="row"><button class="btn" id="sv">حفظ</button><button class="btn" id="pb" style="background:#10b981">${site.status==='published'?'تحديث النشر':'نشر الموقع'}</button>
+${site.status==='published'?'<button class="btn sec" id="up">إلغاء النشر</button>':''}<button class="btn red" id="dl">حذف</button></div><div id="msg" style="margin-top:10px"></div></div>
+<div class="card" style="margin-bottom:16px"><h3>تغيير القالب</h3><p style="color:var(--mut);font-size:14px">التغيير بيستبدل التصميم الحالي (منتجاتك وإعداداتك بتفضل). متاح في أي وقت.</p>
+<div class="row"><select id="tc" style="max-width:240px;margin:0">${TPLS.map(t=>`<option value="${t.code}" ${t.code===site.template?'selected':''}>${esc(t.name)}</option>`).join('')}</select><button class="btn sec" id="ct">تغيير</button></div></div>
+<div class="card"><h3>المنتجات (للقالب متجر: بتظهر في قسم المنتجات)</h3>
+<table><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th></th></tr>${products.map(p=>`<tr><td>${esc(p.title)}</td><td>${p.price} ${esc(p.currency)}</td><td>${p.stock}</td><td><button class="btn sec" data-d="${p.id}">حذف</button></td></tr>`).join('')||'<tr><td colspan=4 style="color:var(--mut)">مفيش منتجات</td></tr>'}</table>
+<h4>إضافة منتج</h4><div class="grid"><div><label>الاسم</label><input id="pt"></div><div><label>السعر (ج.م)</label><input id="pp" type="number"></div><div><label>المخزون</label><input id="ps" type="number" value="10"></div><div><label>رابط صورة (اختياري)</label><input id="pi" dir="ltr"></div></div>
+<label>وصف</label><input id="pd"><button class="btn" id="pa">إضافة منتج</button></div>`;
+const msg=t=>$('#msg').innerHTML=t;
+$('#sv').onclick=async()=>{try{await api('PUT','/api/sites/'+id,{name:$('#sn').value,slug:$('#ss').value,settings:{whatsapp:$('#sw').value,description:$('#sd').value}});msg('✅ اتحفظ');siteView(id)}catch(e){$('#er').textContent=E[e.code]||'خطأ'}};
+$('#pb').onclick=async()=>{try{await $('#sv').onclick();const r=await api('POST',`/api/sites/${id}/publish`);msg(`✅ اتنشر: <a target="_blank" href="${r.url}">${location.origin}${r.url}</a>`)}catch(e){$('#er').textContent='خطأ'}};
+if($('#up'))$('#up').onclick=async()=>{await api('POST',`/api/sites/${id}/unpublish`);siteView(id)};
+$('#dl').onclick=async()=>{if(confirm('متأكد؟ الحذف نهائي')){await api('DELETE','/api/sites/'+id);location.hash='#/';route()}};
+$('#ct').onclick=async()=>{if(confirm('هيتبدل التصميم الحالي بالقالب الجديد. متأكد؟')){await api('POST',`/api/sites/${id}/template`,{template:$('#tc').value});msg('✅ القالب اتغير. افتح المحرر للتعديل ثم انشر تاني.')}};
+$('#pa').onclick=async()=>{await api('POST',`/api/sites/${id}/products`,{title:$('#pt').value,price:$('#pp').value,stock:$('#ps').value,image_url:$('#pi').value,description:$('#pd').value});siteView(id)};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await api('DELETE',`/api/sites/${id}/products/${b.dataset.d}`);siteView(id)})}
+async function route(){const h=location.hash||'#/';
+if(!ME){try{ME=(await api('GET','/api/me')).user}catch{}}nav();
+if(!ME){return authView(h==='#/signup'?'signup':'login')}
+if(h==='#/login'||h==='#/signup')return location.hash='#/';
+try{if(h==='#/new')await newSite();else if(h.startsWith('#/site/'))await siteView(h.slice(7));else await dash()}catch(e){if(e.status===401){ME=null;route()}else V.innerHTML='<div class="card">حصل خطأ</div>'}}
+addEventListener('hashchange',route);route();
+</script></body></html>
