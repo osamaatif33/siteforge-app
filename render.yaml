@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: siteforge
+    runtime: node
+    plan: free
+    buildCommand: cd server && npm install
+    startCommand: cd server && node src/index.js
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: siteforge-db
+          property: connectionString
+databases:
+  - name: siteforge-db
+    plan: free
+    databaseName: siteforge
+    user: siteforge
