@@ -17,6 +17,16 @@ if (!process.env.JWT_SECRET) console.log('[warn] JWT_SECRET not set - using dev 
 const COOKIE = 'sf_token';
 const isProd = !!process.env.RENDER;
 
+// ---------- plans (limits enforced) ----------
+const PLANS = {
+  starter:  { name: 'الأساسية', price: 18, sites: 1,        products: 0,        badge: true,  store: false },
+  pro:      { name: 'البرو',    price: 28, sites: 5,        products: 100,      badge: false, store: true },
+  business: { name: 'البيزنس',  price: 48, sites: Infinity, products: Infinity, badge: false, store: true },
+};
+const planOf = (u) => PLANS[u && u.plan] || PLANS.starter;
+const lim = (v) => (v === Infinity ? null : v);
+const planDto = (u) => { const p = planOf(u); return { code: PLANS[u.plan] ? u.plan : 'starter', name: p.name, price: p.price, sites: lim(p.sites), products: lim(p.products), badge: p.badge, store: p.store }; };
+
 // ---------- helpers ----------
 const emailOk = (e) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length < 120;
 const clean = (s, n = 200) => String(s == null ? '' : s).trim().slice(0, n);
@@ -45,7 +55,7 @@ async function requireAuth(req, res, next) {
   if (!token) return res.status(401).json({ error: 'unauthorized' });
   try {
     const payload = jwt.verify(token, JWT_SECRET);
-    const r = await db.query('SELECT id, email, name, created_at FROM users WHERE id = $1', [payload.uid]);
+    const r = await db.query('SELECT id, email, name, plan, created_at FROM users WHERE id = $1', [payload.uid]);
     if (!r.rows.length) return res.status(401).json({ error: 'unauthorized' });
     req.user = r.rows[0];
     next();
@@ -125,7 +135,17 @@ app.post('/api/auth/logout', (req, res) => {
 });
 
 app.get('/api/me', requireAuth, (req, res) => {
-  res.json({ user: req.user });
+  res.json({ user: req.user, plan: planDto(req.user) });
+});
+
+app.delete('/api/me', requireAuth, async (req, res) => {
+  await db.query('DELETE FROM users WHERE id=$1', [req.user.id]);
+  res.clearCookie(COOKIE);
+  res.json({ ok: true });
+});
+
+app.get('/api/plans', (req, res) => {
+  res.json({ plans: Object.entries(PLANS).map(([code, p]) => ({ code, name: p.name, price: p.price, sites: lim(p.sites), products: lim(p.products), badge: p.badge, store: p.store })) });
 });
 
 // ---------- templates ----------
@@ -166,6 +186,8 @@ app.post('/api/sites', requireAuth, async (req, res) => {
     const tpl = TEMPLATES.find((t) => t.code === req.body.template);
     if (!name) return res.status(400).json({ error: 'invalid_input' });
     if (!tpl) return res.status(400).json({ error: 'unknown_template' });
+    const cnt = await db.query('SELECT count(*) AS n FROM sites WHERE user_id=$1', [req.user.id]);
+    if (Number(cnt.rows[0].n) >= planOf(req.user).sites) return res.status(402).json({ error: 'plan_limit_sites' });
     let slug = slugify(req.body.slug || name);
     let candidate = slug;
     for (let i = 0; i < 20; i++) {
@@ -256,6 +278,10 @@ app.post('/api/sites/:id/products', requireAuth, async (req, res) => {
   if (!s) return;
   const title = clean(req.body.title, 120);
   if (!title) return res.status(400).json({ error: 'invalid_input' });
+  const pl = planOf(req.user);
+  if (!pl.store) return res.status(402).json({ error: 'plan_limit_store' });
+  const pc = await db.query('SELECT count(*) AS n FROM products WHERE site_id=$1', [s.id]);
+  if (Number(pc.rows[0].n) >= pl.products) return res.status(402).json({ error: 'plan_limit_products' });
   const id = db.id();
   await db.query(
     `INSERT INTO products (id, site_id, title, description, price, currency, image_url, stock, position)
@@ -317,7 +343,7 @@ function productsGrid(products, whatsapp) {
   }).join('');
 }
 
-function composePage(site, products, preview = false) {
+function composePage(site, products, preview = false, showBadge = true) {
   let html = String(site.html || '');
   html = html.replace(/<script[\s\S]*?<\/script>/gi, '');
   const wa = (site.settings && site.settings.whatsapp) || '';
@@ -330,7 +356,7 @@ function composePage(site, products, preview = false) {
   html = html.replace(/(<a[^>]*data-sf-whatsapp[^>]*href=")[^"]*(")/g, `$1${waLink}$2`);
   html = html.replace(/(<a[^>]*href=")[^"]*("[^>]*data-sf-whatsapp)/g, `$1${waLink}$2`);
   const desc = escHtml(site.settings?.description || '');
-  const badge = preview ? '' : '<div style="position:fixed;bottom:10px;left:10px;background:rgba(11,14,26,.8);color:#c9bfff;font:12px Tajawal,sans-serif;padding:6px 12px;border-radius:20px;z-index:9999">اتعمل بـ <a href="/" style="color:#7c5cff;text-decoration:none;font-weight:700">SiteForge</a></div>';
+  const badge = (preview || !showBadge) ? '' : '<div style="position:fixed;bottom:10px;left:10px;background:rgba(11,14,26,.8);color:#c9bfff;font:12px Tajawal,sans-serif;padding:6px 12px;border-radius:20px;z-index:9999">اتعمل بـ <a href="/" style="color:#7c5cff;text-decoration:none;font-weight:700">SiteForge</a></div>';
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -353,7 +379,7 @@ app.post('/api/sites/:id/publish', requireAuth, async (req, res) => {
   const s = await ownedSite(req, res);
   if (!s) return;
   const pr = await db.query('SELECT * FROM products WHERE site_id=$1 ORDER BY position, created_at', [s.id]);
-  const page = composePage(s, pr.rows);
+  const page = composePage(s, pr.rows, false, planOf(req.user).badge);
   await db.query("UPDATE sites SET published_html=$1, status='published', published_at=now(), updated_at=now() WHERE id=$2", [page, s.id]);
   res.json({ ok: true, url: '/s/' + s.slug, published_at: new Date().toISOString() });
 });
@@ -381,11 +407,15 @@ app.get('/s/:slug', async (req, res) => {
 });
 
 // ---------- demo checkout (mocked, clearly labeled) ----------
-app.post('/api/billing/demo-checkout', requireAuth, (req, res) => {
+app.post('/api/billing/demo-checkout', requireAuth, async (req, res) => {
+  const code = String(req.body.plan || '');
+  if (!PLANS[code]) return res.status(400).json({ error: 'unknown_plan' });
+  await db.query('UPDATE users SET plan=$1 WHERE id=$2', [code, req.user.id]);
   res.json({
     ok: true,
     demo: true,
-    message: 'هذه عملية دفع تجريبية للعرض فقط. لم يتم خصم أي مبلغ. بوابات الدفع الحقيقية (Stripe / Paymob) هتتفعّل بعد ربط حسابات صاحب المنصة.',
+    plan: code,
+    message: 'ترقية تجريبية: لم يتم خصم أي مبلغ. بوابات الدفع الحقيقية (Stripe / Paymob) لسه مش مفعّلة.',
   });
 });
 
