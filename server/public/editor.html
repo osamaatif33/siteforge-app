@@ -1,0 +1,36 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiteForge - المحرر</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/grapesjs@0.21.13/dist/css/grapes.min.css">
+<script src="https://unpkg.com/grapesjs@0.21.13/dist/grapes.min.js"></script>
+<style>body,html{margin:0;height:100%;font-family:Tajawal,sans-serif}
+#bar{height:52px;background:#0b0e1a;color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;direction:rtl}
+#bar b{color:#7c5cff;font-size:18px}.b{background:#7c5cff;color:#fff;border:0;border-radius:8px;padding:8px 16px;font:700 14px Tajawal;cursor:pointer;text-decoration:none}
+.b.g{background:#10b981}.b.s{background:#232848}#st{font-size:13px;color:#8a90ad;margin-inline-start:8px}
+#gjs{height:calc(100% - 52px)}.gjs-cv-canvas{direction:ltr}</style></head><body>
+<div id="bar"><b>SiteForge</b><span id="nm"></span><span id="st"></span><span style="flex:1"></span>
+<a class="b s" href="/app.html">← لوحة التحكم</a><button class="b s" id="sv">حفظ</button><button class="b g" id="pb">حفظ ونشر</button></div>
+<div id="gjs"></div>
+<script>
+const id=new URLSearchParams(location.search).get('id');const st=t=>document.getElementById('st').textContent=t;
+(async()=>{
+const r=await fetch('/api/sites/'+id);if(r.status===401){location.href='/app.html';return}if(!r.ok){document.body.innerHTML='<p style="padding:40px">الموقع مش موجود</p>';return}
+const {site}=await r.json();document.getElementById('nm').textContent=site.name;
+const ed=grapesjs.init({container:'#gjs',height:'100%',fromElement:false,storageManager:false,
+ canvas:{styles:['https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap']},
+ blockManager:{blocks:[
+ {id:'h',label:'عنوان',category:'أساسي',content:'<h2 style="text-align:center;padding:20px">عنوان جديد</h2>'},
+ {id:'t',label:'نص',category:'أساسي',content:'<p style="padding:10px 20px;line-height:1.9">اكتب النص هنا</p>'},
+ {id:'i',label:'صورة',category:'أساسي',select:true,content:{type:'image'},activate:true},
+ {id:'b',label:'زر',category:'أساسي',content:'<a href="#" style="display:inline-block;background:#7c5cff;color:#fff;padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:700">زر</a>'},
+ {id:'wa',label:'زر واتساب',category:'أساسي',content:'<a data-sf-whatsapp href="#" style="display:inline-block;background:#25d366;color:#fff;padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:700">اطلب على واتساب</a>'},
+ {id:'pg',label:'شبكة منتجات',category:'متجر',content:'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:20px" class="tf-grid" data-sf-products></div>'},
+ {id:'c2',label:'عمودين',category:'تخطيط',content:'<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:30px"><div>العمود الأول</div><div>العمود التاني</div></div>'},
+ {id:'sec',label:'قسم',category:'تخطيط',content:'<section style="padding:60px 20px;text-align:center"><h2>عنوان القسم</h2><p>وصف قصير</p></section>'}]}});
+if(site.project){try{ed.loadProjectData(site.project)}catch{ed.setComponents(site.html);ed.setStyle(site.css)}}else{ed.setComponents(site.html);ed.setStyle(site.css)}
+async function save(){st('بيحفظ...');const res=await fetch(`/api/sites/${id}/project`,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({html:ed.getHtml(),css:ed.getCss(),project:ed.getProjectData()})});st(res.ok?'✅ اتحفظ '+new Date().toLocaleTimeString('ar-EG'):'❌ فشل الحفظ');return res.ok}
+document.getElementById('sv').onclick=save;
+document.getElementById('pb').onclick=async()=>{if(!await save())return;const p=await fetch(`/api/sites/${id}/publish`,{method:'POST'});if(p.ok){const j=await p.json();st('✅ اتنشر');window.open(j.url,'_blank')}};
+setInterval(()=>{if(ed.getDirtyCount&&ed.getDirtyCount()>0)save()},30000);
+})();
+</script></body></html>
