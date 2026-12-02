@@ -36,6 +36,7 @@ async function migrate() {
       password_hash TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )`);
+  try { await query(`ALTER TABLE users ADD COLUMN plan TEXT NOT NULL DEFAULT 'starter'`); } catch (e) { /* already exists */ }
   await query(`CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower ON users (lower(email))`);
   await query(`
     CREATE TABLE IF NOT EXISTS sites (
